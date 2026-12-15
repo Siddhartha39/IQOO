@@ -1,0 +1,26 @@
+plugins { id 'com.android.application' version '8.7.3' }
+android {
+    namespace 'in.shieldai.app'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'in.shieldai.app'
+        minSdk 26
+        targetSdk 35
+        versionCode 2
+        versionName '0.2'
+    }
+    flavorDimensions 'features'
+    productFlavors {
+        full { dimension 'features' }
+        lite { dimension 'features'; applicationIdSuffix '.lite' }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+dependencies {
+    fullImplementation 'com.google.mlkit:text-recognition:16.0.1'
+    fullImplementation 'com.google.mlkit:text-recognition-devanagari:16.0.1'
+    fullImplementation 'com.google.mlkit:barcode-scanning:17.3.0'
+}
