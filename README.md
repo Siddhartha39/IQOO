@@ -1,12 +1,54 @@
-# ShieldAI | Android prototype
+# CyberGuard AI – Link Shield
 
-## Try the Lite demo
+**iQOO Builders Cup India Edition · Open Innovation · Android prototype**
 
-Install ShieldAI-LinkGuard.apk on a test phone running Android 8 or newer. Tap **Try example** in airplane mode. Switch to Hindi and compare the warning. Clear the field, then share plain text from another app to ShieldAI. Use synthetic data only. Try “Never share your OTP with anyone” and “Share OTP immediately” side by side. No clear signals does not mean a message is safe.
+[Watch the 77-second pitch and WhatsApp demo](https://docs.google.com/videos/d/1Fytk4oQJlXDIaRxlyXOwt7C140Q5rNLRWjwu0LFF34U/play?usp=sharing)
 
-Lite accepts text, including UPI links. It has no image reader. It saves only the language preference. The Android secure window flag restricts screenshots and screen recordings of the app. For a demo, film a test phone with a second device.
+Would you trust a link because its first word is “Amazon”? CyberGuard helps people inspect a link before opening it. It shows which part of the address triggered a warning and gives the user a chance to go back.
 
-## Build
+## What the demo shows
+
+The phone recording starts about 20 seconds into the pitch. Both links come from WhatsApp.
+
+| Address | Recorded risk score | What to notice |
+| --- | --- | --- |
+| `iqoobuilderscup.reskilll.com` | 0/100 | The completed checks found no obvious warning signs. Some network lookups were unavailable, so confidence was low. |
+| `amazon.blogspot.com` | 45/100 | The word `amazon` is a subdomain of `blogspot.com`. Its presence does not establish that Amazon operates the page. |
+
+The score summarizes warning signs. It is neither a probability of fraud nor a guarantee of safety. A brand mismatch is a reason to verify the sender independently.
+
+## Why the phone matters
+
+1. **Catch the tap.** When selected as the default browser, the app receives ordinary Android web links before handing them to another browser. Users can also share or paste a link.
+2. **Explain the warning.** Local checks examine the hostname, brand names, unusual address formats and other clues, even offline. The newer demo can supplement these checks with network lookups.
+3. **Leave the decision with the user.** The user can back out or deliberately continue. Embedded browsers, verified app links and links sent directly to another app may bypass the gate.
+
+## Which version can I build?
+
+This branch contains **ShieldAI v0.2**, the original offline Android prototype. The installed app still uses the ShieldAI name. The video shows a later CyberGuard build with a numerical gauge and optional network checks. Building this branch reproduces the offline link gate and message analysis. The later APK inspection and reputation features are outside this checkout.
+
+## Run the offline prototype
+
+Use Android Studio with JDK 17 or 21, Android SDK 35 and an Android 8+ test phone with USB debugging enabled. Keep a separate browser installed. The first Gradle sync needs internet access.
+
+```sh
+chmod +x gradlew
+./gradlew :app:assembleLiteDebug
+"$ANDROID_HOME/platform-tools/adb" install -r app/build/outputs/apk/lite/debug/app-lite-debug.apk
+```
+
+### Try a harmless link check
+
+1. Open ShieldAI. Tap **Set up automatic link checks** and choose ShieldAI as the default browser, or share a link as plain text without changing defaults.
+2. Try `https://example.org` from an app that uses the external browser. Confirm that a review appears before browser selection.
+3. Try `http://verify-bank.example` and choose **Go back**. Verify that no browser launches. Use reserved test addresses instead of real scam links.
+4. Restore your browser through **Android Settings → Apps → Default apps → Browser app**.
+
+### Compare two messages offline
+
+Use **Try example** in airplane mode. Compare “Never share your OTP with anyone” and “Share OTP immediately” in English and Hindi. Lite accepts plain text, including UPI links, and saves only the language preference. It does not verify payments. Android's secure window flag restricts screen recording in this build.
+
+### Optional image support
 
 Open this directory in Android Studio with JDK 17 or 21 and Android SDK 35. Use the fullDebug variant for image sharing, screenshot import and QR images. Connect to the internet for the initial Gradle and dependency downloads. From macOS or Linux run the following in the project directory with JAVA_HOME and ANDROID_HOME set.
 
@@ -25,16 +67,6 @@ The Java engine normalizes input and uses explicit patterns plus a nearest-neigh
 
 Gradle 8.9 wrapper (Gradle Inc., Apache 2.0, https://github.com/gradle/gradle/blob/v8.9.0/LICENSE), Android Gradle Plugin 8.7.3 and Android SDK. Full uses Google ML Kit Text Recognition for Latin and Devanagari 16.0.1 and Barcode Scanning 17.3.0 under Google's terms at https://developers.google.com/ml-kit/terms. No Google models are distributed with Lite.
 
-## Round 1 idea draft | Open Innovation
+## Privacy and scope
 
-A student gets a job offer in Hinglish asking for a processing fee. Before replying, they share the message to ShieldAI. The phone highlights the pressure to pay and explains the warning in Hindi or English. The message stays on the device.
-
-Our prototype combines a compact text classifier with transparent rules. We plan to extend Android sharing to screenshots and QR images using bundled recognition models. A user can review extracted text, check a warning and decide whether to contact the organization independently, even in airplane mode. We will measure missed scams, false alarms on legitimate alerts, latency and memory on a held-out multilingual test set. Campus placement teams could pilot it during recruiting season.
-
-## Automatic link checks in v0.2
-
-Uninstall the older Lite build if installed because the temporary demo signing key changed. Keep a separate browser installed. In ShieldAI, tap **Set up automatic link checks** and choose ShieldAI as the system default browser. Reset this preference under Android Settings → Apps → Default apps → Browser app. Alternatively, share a link as text to ShieldAI without changing any defaults.
-
-For an on-device check, tap https://example.org in a messaging app that uses the external browser. Expect a review before a browser is selected. Tap http://verify-bank.example for a suspicious-link alert and choose Go back. Never use real scam links in a demo. Verify that no browser launches on cancellation. Test in Hindi and English. No physical-device test has been performed yet.
-
-The offline rules inspect URL structure. They cannot verify reputation, redirects or page content. Verified app links, embedded browsers, links inside other browsers and explicitly targeted apps may bypass ShieldAI. Text analysis handles up to ten distinct HTTP(S) links with explicit schemes per message. Share long or punctuation-heavy links separately. A separate browser receives the URL only after confirmation and browser selection. That browser may use the network.
+The offline build has no internet permission. It cannot inspect redirects, page content or live reputation. It checks up to ten distinct HTTP(S) links with explicit schemes per message. Share long links separately. After confirmation, the selected external browser receives the URL and may access the network.
